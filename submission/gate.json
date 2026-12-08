@@ -1,6 +1,6 @@
 {
- "max_mean_kld": null,
- "min_same_top_pct": null,
- "max_vi_drop_pts": null,
- "why": ""
+ "max_mean_kld": 0.05,
+ "min_same_top_pct": 90,
+ "max_vi_drop_pts": 5,
+ "why": "Trợ lý Vận hành gọi tool và trả lời tiếng Việt nên lệch phân phối nhỏ vẫn chấp nhận được, nhưng đổi token đầu quá 10% hoặc mất hơn 5 điểm trên 30 task LogiX thì sai việc thật; chọn trước khi đo, theo mức tham chiếu của đề."
 }
