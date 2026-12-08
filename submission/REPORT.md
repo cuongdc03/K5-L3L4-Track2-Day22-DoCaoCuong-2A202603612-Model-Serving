@@ -5,7 +5,7 @@ Model: Qwen3-8B (Q4_K_M dùng cho Task 2 và 4) · Ngày đo: 2026-12-08
 
 ## Khuyến nghị
 
-Dùng llama.cpp b12977 với **Qwen3-8B Q4_K_M** và **`-np 4`**. Tại knee 0,22 req/s, p95 TTFT là 1,08 s (SLO ≤ 2 s) và goodput 0,21 req/s; ở 0,33 req/s SLO vỡ (lần chạy đầu cho knee 0,33, nên khoảng thực là 0,22–0,33 req/s). Q4_K_M qua cả ba cửa gate (KLD 0,0121 ≤ 0,05; trùng token đầu 91,5 % ≥ 90 %; điểm tiếng Việt không giảm so với Q8_0) và decode nhanh hơn Q8_0 khoảng 1,75 lần (18,9 so với 10,8 token/s), nên không có lý do chọn Q8_0 trên máy này. Lưu ý: sweep chỉ đo Q4_K_M, chưa đo Q8_0.
+Dùng llama.cpp b12977 với **Qwen3-8B Q4_K_M** và **`-np 4`**: knee dưới SLO là 0,22 req/s (p95 TTFT 1,08 s ≤ 2 s, goodput 0,21 req/s); lần chạy đầu cho 0,33 req/s nên khoảng thực là 0,22–0,33. Q4_K_M qua cả ba cửa gate (KLD 0,0121 ≤ 0,05; trùng token đầu 91,5 % ≥ 90 %; tiếng Việt 24/30, không thấp hơn Q8_0 23/30) và decode nhanh hơn Q8_0 khoảng 1,75 lần (18,9 so với 10,8 token/s). Sweep chỉ đo Q4_K_M, chưa đo Q8_0.
 
 | | Giá trị | Lấy từ |
 |---|---|---|
@@ -99,7 +99,7 @@ Tải open-loop (Poisson), Qwen3-8B Q4_K_M, 20 request mỗi mức, SLO ghi trư
 
 - Việc tải Q8_0 (hoàn tất 19:38) chạy chồng lên lúc đo Task 2, có thể làm TTFT chậm hơn thực tế. Hai biến thể B cho TTFT gần như bằng nhau (16,90 và 16,90 s) nên nhiễu có vẻ nhỏ, nhưng tôi không kiểm chứng bằng lần chạy lại.
 - Task 2: lượt đầu của A đã có `cache_n` ≈ 2.992 (TTFT 0,35 s), nên số liệu không chứa lượt prefill lạnh của A.
-- Task 4: mỗi mức chỉ 20 request, p95 của 20 mẫu là giá trị thứ 19 nên rất nhạy với một request chậm. Mỗi mức tải chạy một lần, chưa lặp.
+- Task 4: mỗi mức chỉ 20 request, p95 của 20 mẫu là giá trị thứ 19 nên rất nhạy với một request chậm. Sweep chạy hai lần (rate khác nhau) và cho knee khác nhau, nên một lần chạy không đủ tin.
 - Task 4: knee của `-np 4` đổi từ 0,33 (lần 1) xuống 0,22 req/s (lần 2); `-np 1` vỡ SLO ngay ở 0,05 req/s nên knee thật chưa biết (< 0,05).
 - Tải dùng một prefix 3k token chung cho mọi request (`--prefix shared`), thuận lợi cho cache; ở tải thật với prefix khác nhau, knee sẽ thấp hơn.
 - Các số chỉ áp dụng cho Apple M4 24 GB, Qwen3-8B Q4_K_M, llama.cpp b12977; máy khác sẽ cho knee khác.
